@@ -1,5 +1,5 @@
 
-# E-commerce Logical Model Project
+# E-commerce Projeto de Modelo Lógico
 
 Projeto: Modelagem lógica de banco de dados para cenário de e-commerce (PostgreSQL)
 

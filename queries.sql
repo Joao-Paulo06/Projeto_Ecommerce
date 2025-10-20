@@ -47,3 +47,41 @@ HAVING SUM(oi.unit_price * oi.quantity) > 100
 ORDER BY total_value DESC;
 
 
+SELECT v.vendor_id, per.full_name, AVG(ot.total_value) AS avg_sale
+FROM vendor v
+JOIN "order" o ON o.seller_id = v.vendor_id
+JOIN (
+    SELECT o.order_id, SUM(oi.unit_price * oi.quantity) AS total_value
+    FROM "order" o JOIN order_item oi ON oi.order_id = o.order_id
+    GROUP BY o.order_id
+) ot ON ot.order_id = o.order_id
+JOIN person per ON per.person_id = v.person_id
+GROUP BY v.vendor_id, per.full_name
+HAVING AVG(ot.total_value) > 200
+ORDER BY avg_sale DESC;
+
+
+
+SELECT o.order_id, p.full_name AS cliente, per.email,
+       SUM(oi.unit_price * oi.quantity) AS total_order,
+       sh.delivery_status, sh.tracking_code,
+       pay.status AS payment_status, pay.paid_at
+FROM "order" o
+LEFT JOIN order_item oi ON oi.order_id = o.order_id
+LEFT JOIN client c ON c.client_id = o.client_id
+LEFT JOIN person per ON per.person_id = c.person_id
+LEFT JOIN shipment sh ON sh.order_id = o.order_id
+LEFT JOIN payment pay ON pay.order_id = o.order_id
+GROUP BY o.order_id, p.full_name, per.email, sh.delivery_status, sh.tracking_code, pay.status, pay.paid_at
+ORDER BY o.order_date DESC;
+
+
+SELECT o.order_id, p.full_name, o.order_date,
+       SUM(oi.unit_price * oi.quantity) AS total_order
+FROM "order" o
+JOIN order_item oi ON oi.order_id = o.order_id
+JOIN client c ON c.client_id = o.client_id
+JOIN person p ON p.person_id = c.person_id
+WHERE o.order_date >= now() - interval '7 days'
+GROUP BY o.order_id, p.full_name
+ORDER BY total_order DESC;
